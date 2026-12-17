@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
+html {
+  scroll-behavior: smooth;
+}
+
 @theme {
   --font-sans: "Open Sans", system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Alex Brush", cursive;
+  --font-display: "Dancing Script", cursive;
+  --font-num: "Outfit", "Open Sans", sans-serif;
 }
 
 @theme inline {
@@ -201,5 +206,16 @@
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes calendar-flip {
+  0% {
+    opacity: 0.35;
+    transform: perspective(260px) rotateX(-75deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(260px) rotateX(0deg);
   }
 }

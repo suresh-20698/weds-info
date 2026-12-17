@@ -26,7 +26,8 @@ export interface WeddingData {
   events: CeremonyEvent[];
 }
 
-const SHARED_BLESSING = "With love, gratitude & blessings — We can’t wait to celebrate with you";
+const SHARED_BLESSING =
+  "With love and gratitude, we warmly welcome you — your presence and blessings mean the world to us";
 
 const SHARED_VENUE = {
   name: "Siva Chidambaram Pillai Mandapam",
@@ -80,7 +81,7 @@ export const weddings: WeddingData[] = [
     events: [
       {
         id: "reception",
-        label: "reception",
+        label: "Reception",
         dateLabel: "Thursday, Feb 11, 2027",
         timeLabel: "7:00 PM onwards",
         startIso: "2027-02-11T19:00:00+05:30",

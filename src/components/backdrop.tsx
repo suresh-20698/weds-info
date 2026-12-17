@@ -232,11 +232,39 @@ function WaveBackdrop({ theme }: BackdropProps) {
   );
 }
 
+function PeacockBackdrop() {
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div
+        className="absolute -top-32 -right-24 h-[36rem] w-[36rem] rounded-full blur-3xl motion-safe:animate-[float-slow_18s_ease-in-out_infinite]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(196, 145, 44, 0.22) 0%, rgba(196, 145, 44, 0) 70%)",
+        }}
+      />
+      <div
+        className="absolute -bottom-36 -left-24 h-[38rem] w-[38rem] rounded-full blur-3xl motion-safe:animate-[float-slow_22s_ease-in-out_infinite]"
+        style={{
+          animationDelay: "-6s",
+          background: "radial-gradient(circle, rgba(11, 93, 71, 0.16) 0%, rgba(11, 93, 71, 0) 70%)",
+        }}
+      />
+      <div
+        className="absolute top-1/3 left-1/2 h-[28rem] w-[42rem] -translate-x-1/2 rounded-full blur-3xl motion-safe:animate-[shimmer-pulse_12s_ease-in-out_infinite]"
+        style={{
+          background:
+            "radial-gradient(ellipse, rgba(253, 249, 241, 0.65) 0%, rgba(253, 249, 241, 0) 72%)",
+        }}
+      />
+    </div>
+  );
+}
+
 export function Backdrop({ theme }: BackdropProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden opacity-85"
+      className="pointer-events-none fixed inset-0 overflow-hidden opacity-90"
     >
       <div
         className="absolute inset-0"
@@ -248,7 +276,22 @@ export function Backdrop({ theme }: BackdropProps) {
           ].join(", "),
         }}
       />
-      <WaveBackdrop theme={theme} />
+      {theme === "peacock" ? <PeacockBackdrop /> : <WaveBackdrop theme={theme} />}
+      {/* Subtle tactile cardstock grain */}
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.035] mix-blend-multiply"
+        aria-hidden="true"
+      >
+        <filter id="paper-grain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.8"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#paper-grain)" />
+      </svg>
     </div>
   );
 }
