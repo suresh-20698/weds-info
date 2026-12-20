@@ -41,7 +41,7 @@ export function buildGoogleCalendarUrl(event: CalendarEventInput): string {
 }
 
 export function downloadIcsFile(event: CalendarEventInput, filename: string): void {
-  const uid = `${toUtcCalendarStamp(event.startIso)}-${filename}@weds-info`;
+  const uid = `${toUtcCalendarStamp(event.startIso)}-${filename}@wedcraft-squaredge`;
   const nowStamp = toUtcCalendarStamp(new Date().toISOString());
 
   const lines = [
@@ -69,5 +69,5 @@ export function downloadIcsFile(event: CalendarEventInput, filename: string): vo
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }

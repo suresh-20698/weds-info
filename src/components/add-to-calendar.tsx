@@ -19,10 +19,14 @@ interface AddToCalendarProps {
   options: CalendarMenuOption[];
 }
 
+const MENU_ITEM_CLASS =
+  "group flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-theme-primary/10";
+
+const isApple = isAppleDevice();
+
 export function AddToCalendar({ options }: AddToCalendarProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const apple = isAppleDevice();
 
   useEffect(() => {
     if (!open) {
@@ -70,8 +74,18 @@ export function AddToCalendar({ options }: AddToCalendarProps) {
           <p className="px-3 pt-1.5 pb-1 text-[10px] font-semibold tracking-widest text-theme-muted uppercase">
             Choose a ceremony
           </p>
-          {options.map((option) =>
-            apple ? (
+          {options.map((option) => {
+            const content = (
+              <>
+                <span className="flex flex-col items-start">
+                  <span className="text-xs font-semibold text-theme-primary">{option.label}</span>
+                  <span className="text-[11px] text-theme-muted">{option.dateLabel}</span>
+                </span>
+                <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform group-hover:translate-x-0.5 group-hover:text-theme-primary" />
+              </>
+            );
+
+            return isApple ? (
               <button
                 key={option.id}
                 type="button"
@@ -80,13 +94,9 @@ export function AddToCalendar({ options }: AddToCalendarProps) {
                   downloadIcsFile(option.event, option.filename);
                   setOpen(false);
                 }}
-                className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-theme-primary/10"
+                className={MENU_ITEM_CLASS}
               >
-                <span className="flex flex-col items-start">
-                  <span className="text-xs font-semibold text-theme-primary">{option.label}</span>
-                  <span className="text-[11px] text-theme-muted">{option.dateLabel}</span>
-                </span>
-                <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform group-hover:translate-x-0.5 group-hover:text-theme-primary" />
+                {content}
               </button>
             ) : (
               <a
@@ -96,16 +106,12 @@ export function AddToCalendar({ options }: AddToCalendarProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                className="group flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-theme-primary/10"
+                className={MENU_ITEM_CLASS}
               >
-                <span className="flex flex-col items-start">
-                  <span className="text-xs font-semibold text-theme-primary">{option.label}</span>
-                  <span className="text-[11px] text-theme-muted">{option.dateLabel}</span>
-                </span>
-                <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-theme-muted transition-transform group-hover:translate-x-0.5 group-hover:text-theme-primary" />
+                {content}
               </a>
-            ),
-          )}
+            );
+          })}
         </div>
       )}
     </div>

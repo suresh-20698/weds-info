@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
 import type { WeddingData } from "../data/weddings";
+import { useDocumentTheme } from "../hooks/use-document-theme";
+import { useMobileReveal } from "../hooks/use-mobile-reveal";
 import { AddToCalendar } from "./add-to-calendar";
 import { Backdrop } from "./backdrop";
+import { Countdown } from "./countdown";
 import { ArrowUpRightIcon, CalendarIcon, HeartIcon, MapPinIcon } from "./icons";
 import { SquaredgeBadge } from "./squaredge-badge";
 
@@ -9,52 +11,11 @@ interface WeddingPageProps {
   wedding: WeddingData;
 }
 
-type CountdownState =
-  | { status: "upcoming"; days: number; hours: number; minutes: number; seconds: number }
-  | { status: "live" }
-  | { status: "past" };
-
-function getCountdownState(startIso: string, endIso: string, nowMs: number): CountdownState {
-  const startMs = new Date(startIso).getTime();
-  const endMs = new Date(endIso).getTime();
-
-  if (nowMs >= endMs) {
-    return { status: "past" };
-  }
-  if (nowMs >= startMs) {
-    return { status: "live" };
-  }
-
-  const totalSeconds = Math.floor((startMs - nowMs) / 1000);
-  return {
-    status: "upcoming",
-    days: Math.floor(totalSeconds / (60 * 60 * 24)),
-    hours: Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60)),
-    minutes: Math.floor((totalSeconds % (60 * 60)) / 60),
-    seconds: totalSeconds % 60,
-  };
-}
-
 export function WeddingPage({ wedding }: WeddingPageProps) {
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  const [revealed, setRevealed] = useState(false);
+  useDocumentTheme(wedding.theme);
+  const revealed = useMobileReveal();
 
-  const primaryEvent = wedding.events[wedding.events.length - 1] ?? wedding.events[0];
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, 1_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const revealTimer = window.setTimeout(() => {
-      setRevealed(true);
-    }, 3_200);
-    return () => window.clearTimeout(revealTimer);
-  }, []);
-
+  const primaryEvent = wedding.events.at(-1);
   const fullLocation = `${wedding.venue.name} (${wedding.venue.mapUrl})`;
 
   const calendarOptions = wedding.events.map((ceremony) => ({
@@ -71,24 +32,21 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
     },
   }));
 
-  const countdown = primaryEvent
-    ? getCountdownState(primaryEvent.startIso, primaryEvent.endIso, nowMs)
-    : null;
-
   const mobileRevealClass = revealed
     ? "max-lg:grid-rows-[1fr] max-lg:opacity-100 max-lg:translate-y-0"
     : "max-lg:grid-rows-[0fr] max-lg:opacity-0 max-lg:translate-y-12 max-lg:pointer-events-none";
 
+  const mobileFadeClass = revealed
+    ? "max-lg:opacity-100 max-lg:translate-y-0"
+    : "max-lg:opacity-0 max-lg:translate-y-6";
+
   return (
     <>
       <title>{wedding.title}</title>
-      <div
-        data-theme={wedding.theme}
-        className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-theme-bg text-theme-fg"
-      >
+      <div className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-theme-bg text-theme-fg">
         <Backdrop theme={wedding.theme} />
 
-        <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,72rem)] flex-1 flex-col justify-between gap-[clamp(1.75rem,4vh,3rem)] px-[clamp(1rem,3vw,2.5rem)] py-[clamp(1.75rem,4vh,3rem)]">
+        <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,72rem)] flex-1 flex-col justify-between gap-7 px-4 py-7 sm:gap-9 sm:px-6 sm:py-9 lg:gap-12 lg:px-10 lg:py-12">
           {/* Top Hero: Couple Names + Live Countdown */}
           <header className="my-auto flex flex-col items-center pt-2 text-center">
             <div className="mb-4 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_0.2s_both]">
@@ -97,11 +55,11 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
               <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
             </div>
 
-            <h1 className="font-display text-[clamp(2.85rem,7.5vw,5.25rem)] leading-[1.02] font-bold tracking-normal text-theme-primary">
+            <h1 className="font-display text-5xl leading-[1.02] font-bold tracking-normal text-theme-primary sm:text-6xl lg:text-[5.25rem]">
               <span className="block motion-safe:animate-[name-reveal-left_1.8s_cubic-bezier(0.22,1,0.36,1)_0.4s_both]">
                 {wedding.groom}
               </span>
-              <span className="my-1 flex items-center justify-center gap-3 text-[clamp(1.7rem,4vw,2.6rem)] font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_0.9s_both]">
+              <span className="my-1 flex items-center justify-center gap-3 text-3xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_0.9s_both] sm:text-4xl lg:text-[2.6rem]">
                 <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
                 <span>&amp;</span>
                 <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
@@ -120,92 +78,23 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
               <span className="h-px w-10 bg-current" />
             </div>
 
-            <p className="mt-3 max-w-lg text-[clamp(0.875rem,1.4vw,1rem)] leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_1.5s_both]">
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_1.5s_both] sm:text-base">
               “{wedding.blessing}”
             </p>
 
             {/* Countdown: reveals from bottom after 3.2s on mobile/tablet */}
             <div
-              className={`grid w-full justify-items-center motion-safe:transition-[grid-template-rows,opacity,transform] motion-safe:duration-[1800ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:grid-rows-[1fr] motion-reduce:opacity-100 motion-reduce:translate-y-0 lg:grid-rows-[1fr] lg:opacity-100 lg:translate-y-0 ${mobileRevealClass}`}
+              className={`grid w-full justify-items-center motion-safe:transition-[grid-template-rows,opacity,translate] motion-safe:duration-[1800ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:grid-rows-[1fr] motion-reduce:opacity-100 motion-reduce:translate-y-0 lg:grid-rows-[1fr] lg:opacity-100 lg:translate-y-0 ${mobileRevealClass}`}
             >
               <div className="flex w-full flex-col items-center overflow-hidden">
-                {/* Calendar-Style Countdown */}
-                {countdown && (
-                  <div className="mt-7 w-full max-w-md">
-                    {countdown.status === "upcoming" ? (
-                      <div className="rounded-3xl border border-theme-primary/15 bg-theme-bg/50 p-3.5 shadow-sm backdrop-blur-md sm:p-4">
-                        {primaryEvent && (
-                          <p className="mb-3 text-xs font-medium tracking-wide text-theme-muted">
-                            Counting down to{" "}
-                            <span className="font-semibold text-theme-primary">
-                              {primaryEvent.dateLabel}
-                            </span>
-                          </p>
-                        )}
-                        <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
-                          {[
-                            { value: countdown.days, unit: "Days", accent: true },
-                            { value: countdown.hours, unit: "Hours", accent: false },
-                            { value: countdown.minutes, unit: "Minutes", accent: false },
-                            { value: countdown.seconds, unit: "Seconds", accent: false },
-                          ].map((item, idx) => {
-                            const padded = String(item.value).padStart(2, "0");
-                            return (
-                              <div
-                                key={item.unit}
-                                className="flex flex-1 items-center gap-1.5 sm:gap-2.5"
-                              >
-                                <div
-                                  aria-label={`${padded} ${item.unit}`}
-                                  className={`relative flex-1 overflow-hidden rounded-2xl border bg-gradient-to-b py-3 ring-1 ring-inset ring-white/50 sm:py-3.5 ${
-                                    item.accent
-                                      ? "border-theme-secondary/45 from-theme-surface to-theme-bg shadow-[0_3px_0_0_color-mix(in_srgb,var(--theme-secondary)_25%,transparent)]"
-                                      : "border-theme-primary/18 from-theme-surface/95 to-theme-bg/85 shadow-[0_3px_0_0_color-mix(in_srgb,var(--theme-primary)_14%,transparent)]"
-                                  }`}
-                                >
-                                  <p
-                                    key={padded}
-                                    className={`font-num origin-top text-[clamp(1.5rem,3.4vw,2.15rem)] leading-none font-semibold tabular-nums motion-safe:animate-[calendar-flip_0.45s_cubic-bezier(0.22,1,0.36,1)_both] ${
-                                      item.accent ? "text-theme-secondary" : "text-theme-primary"
-                                    }`}
-                                  >
-                                    {padded}
-                                  </p>
-                                </div>
-                                {idx < 3 && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="font-num text-lg font-semibold text-theme-primary/35 select-none sm:text-xl"
-                                  >
-                                    :
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="rounded-3xl border border-theme-primary/15 bg-theme-bg/50 px-5 py-4 shadow-sm backdrop-blur-md">
-                        <p className="font-display text-3xl font-bold text-theme-primary">
-                          {countdown.status === "live" ? "Celebrating Today" : "Happily Ever After"}
-                        </p>
-                        {primaryEvent && (
-                          <p className="mt-1 text-xs font-medium tracking-wide text-theme-muted">
-                            {primaryEvent.dateLabel}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {primaryEvent && <Countdown event={primaryEvent} />}
               </div>
             </div>
           </header>
 
           {/* Bottom Panel: reveals from bottom after 3.2s on mobile/tablet */}
           <div
-            className={`grid motion-safe:transition-[grid-template-rows,opacity,transform] motion-safe:duration-[1800ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:grid-rows-[1fr] motion-reduce:opacity-100 motion-reduce:translate-y-0 lg:grid-rows-[1fr] lg:opacity-100 lg:translate-y-0 ${mobileRevealClass}`}
+            className={`grid motion-safe:transition-[grid-template-rows,opacity,translate] motion-safe:duration-[1800ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:grid-rows-[1fr] motion-reduce:opacity-100 motion-reduce:translate-y-0 lg:grid-rows-[1fr] lg:opacity-100 lg:translate-y-0 ${mobileRevealClass}`}
           >
             <div className="space-y-4 overflow-hidden">
               <section
@@ -229,7 +118,7 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
                             <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
                             {ceremony.label}
                           </span>
-                          <p className="text-[clamp(1.1rem,1.8vw,1.3rem)] font-semibold text-theme-primary">
+                          <p className="text-lg font-semibold text-theme-primary lg:text-xl">
                             {ceremony.dateLabel}
                           </p>
                           <p className="text-sm font-medium text-theme-fg">{ceremony.timeLabel}</p>
@@ -241,28 +130,20 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
 
                 {/* WHERE: Venue Context */}
                 <div
-                  className={`flex flex-col items-center gap-1.5 px-6 pt-5 pb-3 text-center motion-safe:transition-[opacity,transform] motion-safe:duration-[1400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:delay-200 motion-reduce:opacity-100 motion-reduce:translate-y-0 sm:px-8 lg:opacity-100 lg:translate-y-0 ${
-                    revealed
-                      ? "max-lg:opacity-100 max-lg:translate-y-0"
-                      : "max-lg:opacity-0 max-lg:translate-y-6"
-                  }`}
+                  className={`flex flex-col items-center gap-1.5 px-6 pt-5 pb-3 text-center motion-safe:transition-[opacity,translate] motion-safe:duration-[1400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:delay-200 motion-reduce:opacity-100 motion-reduce:translate-y-0 sm:px-8 lg:opacity-100 lg:translate-y-0 ${mobileFadeClass}`}
                 >
                   <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
                     <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
                     Where
                   </span>
-                  <p className="text-[clamp(1.05rem,1.7vw,1.25rem)] font-semibold text-theme-primary">
+                  <p className="text-base font-semibold text-theme-primary sm:text-lg lg:text-xl">
                     {wedding.venue.name}
                   </p>
                 </div>
 
                 {/* ACTIONS: Save the Date + Navigate to Venue */}
                 <div
-                  className={`flex flex-wrap items-center justify-center gap-3 px-6 pt-2 pb-6 motion-safe:transition-[opacity,transform] motion-safe:duration-[1400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:delay-300 motion-reduce:opacity-100 motion-reduce:translate-y-0 sm:px-8 lg:opacity-100 lg:translate-y-0 ${
-                    revealed
-                      ? "max-lg:opacity-100 max-lg:translate-y-0"
-                      : "max-lg:opacity-0 max-lg:translate-y-6"
-                  }`}
+                  className={`flex flex-wrap items-center justify-center gap-3 px-6 pt-2 pb-6 motion-safe:transition-[opacity,translate] motion-safe:duration-[1400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:delay-300 motion-reduce:opacity-100 motion-reduce:translate-y-0 sm:px-8 lg:opacity-100 lg:translate-y-0 ${mobileFadeClass}`}
                 >
                   <AddToCalendar options={calendarOptions} />
 

@@ -36,7 +36,7 @@ const SHARED_VENUE = {
 
 export const weddings: WeddingData[] = [
   {
-    slug: "mani-weds-parkavi",
+    slug: "mp-01-feb-2027",
     title: "Manimaran weds Parkavi",
     groom: "Manimaran",
     bride: "Parkavi",
@@ -67,7 +67,7 @@ export const weddings: WeddingData[] = [
     ],
   },
   {
-    slug: "rajesh-weds-aishwarya",
+    slug: "ra-12-feb-2027",
     title: "Rajesh weds Aishwarya",
     groom: "Rajesh",
     bride: "Aishwarya",
