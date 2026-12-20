@@ -10,7 +10,7 @@ function shouldRevealImmediately(): boolean {
   );
 }
 
-export function useMobileReveal(delayMs = 3_200): boolean {
+export function useMobileReveal(delayMs = 1_400): boolean {
   const [revealed, setRevealed] = useState(shouldRevealImmediately);
 
   useEffect(() => {

@@ -27,7 +27,7 @@ export interface WeddingData {
 }
 
 const SHARED_BLESSING =
-  "With love and gratitude, we warmly welcome you — your presence and blessings mean the world to us";
+  "With joyful hearts, we warmly welcome you — your love, presence, and blessings mean the world to us.";
 
 const SHARED_VENUE = {
   name: "Siva Chidambaram Pillai Mandapam",

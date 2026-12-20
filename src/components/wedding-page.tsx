@@ -45,31 +45,15 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
       >
         <Backdrop theme={wedding.theme} />
 
-        <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,72rem)] flex-1 flex-col justify-between gap-7 px-4 py-7 sm:gap-9 sm:px-6 sm:py-9 lg:gap-12 lg:px-10 lg:py-12">
-          {/* Top Hero: Couple Names + Live Countdown */}
+        <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,72rem)] flex-1 flex-col justify-between gap-7 px-4 pt-16 pb-7 sm:gap-9 sm:px-6 sm:pt-20 sm:pb-9 lg:gap-12 lg:px-10 lg:pt-24 lg:pb-12">
+          {/* Top Hero: Warm Welcome -> Invitation to Occasion -> of Couple Names */}
           <header className="my-auto flex flex-col items-center pt-2 text-center">
-            <div className="mb-4 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_0.2s_both]">
-              <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
-              <span>{wedding.occasion}</span>
-              <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
-            </div>
-
-            <h1 className="font-display text-5xl leading-[1.02] font-bold tracking-normal text-theme-primary sm:text-6xl lg:text-[5.25rem]">
-              <span className="block motion-safe:animate-[name-reveal-left_1.8s_cubic-bezier(0.22,1,0.36,1)_0.4s_both]">
-                {wedding.groom}
-              </span>
-              <span className="my-1 flex items-center justify-center gap-3 text-3xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_0.9s_both] sm:text-4xl lg:text-[2.6rem]">
-                <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
-                <span>&amp;</span>
-                <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
-              </span>
-              <span className="block motion-safe:animate-[name-reveal-right_1.8s_cubic-bezier(0.22,1,0.36,1)_1.1s_both]">
-                {wedding.bride}
-              </span>
-            </h1>
+            <p className="max-w-lg text-sm leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.15s_both] sm:text-base">
+              {wedding.blessing}
+            </p>
 
             <div
-              className="mt-4 flex items-center gap-3 text-theme-secondary/60 motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_1.3s_both]"
+              className="my-4 flex items-center gap-3 text-theme-secondary/60 motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.35s_both]"
               aria-hidden="true"
             >
               <span className="h-px w-10 bg-current" />
@@ -77,24 +61,41 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
               <span className="h-px w-10 bg-current" />
             </div>
 
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_1.4s_cubic-bezier(0.22,1,0.36,1)_1.5s_both] sm:text-base">
-              “{wedding.blessing}”
+            <p className="text-xs font-medium tracking-[0.18em] text-theme-muted uppercase motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.5s_both]">
+              You are cordially invited to the
             </p>
 
-            {/* Countdown: reveals smoothly after delay on mobile/tablet */}
-            <div
-              className={`flex w-full flex-col items-center motion-safe:transition-[opacity,translate] motion-safe:duration-[1200ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:opacity-100 motion-reduce:translate-y-0 lg:opacity-100 lg:translate-y-0 ${mobileRevealClass}`}
-            >
-              {primaryEvent && <Countdown event={primaryEvent} />}
+            <div className="mt-2 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.65s_both] sm:text-sm">
+              <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
+              <span>{wedding.occasion}</span>
+              <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
             </div>
+
+            <p className="mt-2.5 text-xs font-medium tracking-[0.22em] text-theme-muted lowercase italic motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.8s_both]">
+              of
+            </p>
+
+            <h1 className="mt-2 font-display text-5xl leading-[1.02] font-bold tracking-normal text-theme-primary sm:text-6xl lg:text-[5.25rem]">
+              <span className="block motion-safe:animate-[name-reveal-left_1.5s_cubic-bezier(0.22,1,0.36,1)_0.9s_both]">
+                {wedding.groom}
+              </span>
+              <span className="my-1 flex items-center justify-center gap-3 text-3xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_1.1s_both] sm:text-4xl lg:text-[2.6rem]">
+                <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
+                <span>&amp;</span>
+                <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
+              </span>
+              <span className="block motion-safe:animate-[name-reveal-right_1.5s_cubic-bezier(0.22,1,0.36,1)_1.2s_both]">
+                {wedding.bride}
+              </span>
+            </h1>
           </header>
 
-          {/* Bottom Panel: reveals smoothly after delay on mobile/tablet */}
+          {/* Bottom Panel: When -> Where -> How Much Time Left -> Save the Date */}
           <div
             className={`space-y-4 motion-safe:transition-[opacity,translate] motion-safe:duration-[1200ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:opacity-100 motion-reduce:translate-y-0 lg:opacity-100 lg:translate-y-0 ${mobileRevealClass}`}
           >
             <section
-              aria-label="Ceremony timeline, venue, and actions"
+              aria-label="Ceremony timeline, venue, countdown, and actions"
               className="rounded-3xl border border-theme-primary/15 bg-theme-bg/75 shadow-sm backdrop-blur-sm"
             >
               {/* WHEN: Responsive Timeline */}
@@ -125,7 +126,7 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
               </div>
 
               {/* WHERE: Venue Context */}
-              <div className="flex flex-col items-center gap-1.5 px-6 pt-5 pb-3 text-center sm:px-8">
+              <div className="flex flex-col items-center gap-1.5 border-b border-theme-primary/12 px-6 py-5 text-center sm:px-8">
                 <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
                   <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
                   Where
@@ -135,8 +136,18 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
                 </p>
               </div>
 
+              {/* COUNTDOWN: How Much Time Left */}
+              {primaryEvent && (
+                <div className="space-y-3 px-5 pt-5 pb-3 text-center sm:px-8">
+                  <p className="text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
+                    Time Until We Celebrate
+                  </p>
+                  <Countdown event={primaryEvent} />
+                </div>
+              )}
+
               {/* ACTIONS: Save the Date + Navigate to Venue */}
-              <div className="flex flex-wrap items-center justify-center gap-3 px-6 pt-2 pb-6 sm:px-8">
+              <div className="flex flex-wrap items-center justify-center gap-3 px-6 pt-3 pb-6 sm:px-8">
                 <AddToCalendar options={calendarOptions} />
 
                 <a
