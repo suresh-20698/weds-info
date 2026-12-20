@@ -4,7 +4,7 @@ import { useMobileReveal } from "../hooks/use-mobile-reveal";
 import { AddToCalendar } from "./add-to-calendar";
 import { Backdrop } from "./backdrop";
 import { Countdown } from "./countdown";
-import { ArrowUpRightIcon, CalendarIcon, HeartIcon, MapPinIcon } from "./icons";
+import { ArrowUpRightIcon, CalendarIcon, HeartIcon, HourglassIcon, MapPinIcon } from "./icons";
 import { SquaredgeBadge } from "./squaredge-badge";
 
 interface WeddingPageProps {
@@ -15,22 +15,27 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
   useDocumentTheme(wedding.theme);
   const revealed = useMobileReveal();
 
+  const firstEvent = wedding.events[0];
   const primaryEvent = wedding.events.at(-1);
   const fullLocation = `${wedding.venue.name} (${wedding.venue.mapUrl})`;
 
-  const calendarOptions = wedding.events.map((ceremony) => ({
-    id: ceremony.id,
-    label: ceremony.label,
-    dateLabel: `${ceremony.dateLabel} · ${ceremony.timeLabel}`,
-    filename: `${wedding.slug}-${ceremony.id}`,
-    event: {
-      title: `${wedding.title} — ${ceremony.label}`,
-      description: `${wedding.occasion} at ${wedding.venue.name}`,
-      location: fullLocation,
-      startIso: ceremony.startIso,
-      endIso: ceremony.endIso,
-    },
+  const calendarEvents = wedding.events.map((ceremony) => ({
+    title: `${wedding.title} — ${ceremony.label}`,
+    description: `${wedding.occasion} at ${wedding.venue.name}`,
+    location: fullLocation,
+    startIso: ceremony.startIso,
+    endIso: ceremony.endIso,
   }));
+
+  const summaryCalendarEvent = {
+    title: `${wedding.title} — ${wedding.occasion}`,
+    description: wedding.events
+      .map((ceremony) => `${ceremony.label}: ${ceremony.dateLabel} · ${ceremony.timeLabel}`)
+      .join("\n"),
+    location: fullLocation,
+    startIso: firstEvent?.startIso ?? "",
+    endIso: primaryEvent?.endIso ?? "",
+  };
 
   const mobileRevealClass = revealed
     ? "max-lg:opacity-100 max-lg:translate-y-0"
@@ -96,75 +101,83 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
           >
             <section
               aria-label="Ceremony timeline, venue, countdown, and actions"
-              className="rounded-3xl border border-theme-primary/15 bg-theme-bg/75 shadow-sm backdrop-blur-sm"
+              className="mx-auto w-full max-w-3xl space-y-9 sm:space-y-10"
             >
-              {/* WHEN: Responsive Timeline */}
-              <div className="space-y-5 border-b border-theme-primary/12 px-5 py-6 sm:px-8 sm:py-7">
-                <p className="text-center text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
-                  When
-                </p>
-                <div className="relative grid gap-4 pl-7 before:absolute before:top-4 before:bottom-4 before:left-[6px] before:w-0.5 before:bg-gradient-to-b before:from-theme-secondary/20 before:via-theme-secondary/65 before:to-theme-secondary/20 md:grid-cols-2 md:gap-6 md:pl-0 md:before:top-[6px] md:before:right-1/4 md:before:bottom-auto md:before:left-1/4 md:before:h-0.5 md:before:w-auto md:before:bg-gradient-to-r">
-                  {wedding.events.map((ceremony) => (
-                    <div key={ceremony.id} className="relative md:pt-7">
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-4 -left-7 h-3.5 w-3.5 rounded-full border-2 border-theme-secondary bg-theme-surface shadow-xs md:top-0 md:left-1/2 md:-translate-x-1/2"
-                      />
-                      <div className="flex flex-col gap-1.5 rounded-2xl border border-theme-primary/12 bg-theme-surface/80 px-5 py-4 text-left md:items-center md:text-center">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-theme-secondary uppercase">
-                          <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
-                          {ceremony.label}
-                        </span>
-                        <p className="text-lg font-semibold text-theme-primary lg:text-xl">
-                          {ceremony.dateLabel}
-                        </p>
-                        <p className="text-sm font-medium text-theme-fg">{ceremony.timeLabel}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* WHERE: Venue Context */}
-              <div className="flex flex-col items-center gap-1.5 border-b border-theme-primary/12 px-6 py-5 text-center sm:px-8">
-                <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
-                  <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
-                  Where
-                </span>
-                <p className="text-base font-semibold text-theme-primary sm:text-lg lg:text-xl">
-                  {wedding.venue.name}
-                </p>
-              </div>
-
-              {/* COUNTDOWN: How Much Time Left */}
-              {primaryEvent && (
-                <div className="space-y-3 px-5 pt-5 pb-3 text-center sm:px-8">
-                  <p className="text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
-                    Time Until We Celebrate
+              {/* WHEN + Save the Date */}
+              <div className="flex flex-col items-center gap-6">
+                <div className="w-full space-y-5">
+                  <p className="text-center text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
+                    When
                   </p>
-                  <Countdown event={primaryEvent} />
+                  <div className="relative grid gap-6 md:grid-cols-2 md:gap-8 md:before:absolute md:before:top-[6px] md:before:right-1/4 md:before:left-1/4 md:before:h-0.5 md:before:bg-gradient-to-r md:before:from-theme-secondary/20 md:before:via-theme-secondary/65 md:before:to-theme-secondary/20">
+                    {wedding.events.map((ceremony) => (
+                      <div key={ceremony.id} className="relative pt-7">
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-0 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-theme-secondary bg-theme-surface shadow-xs"
+                        />
+                        <div className="flex flex-col items-center gap-1 text-center">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-theme-secondary uppercase">
+                            <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                            {ceremony.label}
+                          </span>
+                          <p className="text-lg font-medium text-theme-primary lg:text-xl">
+                            {ceremony.dateLabel}
+                          </p>
+                          <p className="text-sm font-normal text-theme-muted">
+                            {ceremony.timeLabel}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              )}
 
-              {/* ACTIONS: Save the Date + Navigate to Venue */}
-              <div className="flex flex-wrap items-center justify-center gap-3 px-6 pt-3 pb-6 sm:px-8">
-                <AddToCalendar options={calendarOptions} />
+                <AddToCalendar
+                  summaryEvent={summaryCalendarEvent}
+                  events={calendarEvents}
+                  filename={wedding.slug}
+                />
+              </div>
+
+              {/* WHERE + Navigate to Venue */}
+              <div className="flex flex-col items-center gap-3.5 text-center">
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
+                    <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
+                    Where
+                  </span>
+                  <p className="text-lg font-medium text-theme-primary sm:text-xl">
+                    {wedding.venue.name}
+                  </p>
+                </div>
 
                 <a
                   href={wedding.venue.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-theme-primary/25 bg-theme-surface/90 px-5 py-3 text-sm font-semibold text-theme-primary shadow-sm transition-colors hover:border-theme-primary/45 hover:bg-theme-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg lg:py-2.5"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-theme-primary/25 bg-theme-surface/55 px-4 py-2 text-xs font-medium tracking-wide text-theme-primary shadow-xs transition-colors hover:border-theme-primary/45 hover:bg-theme-surface/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg"
                 >
-                  <MapPinIcon className="h-4 w-4 text-theme-secondary" />
+                  <MapPinIcon className="h-3.5 w-3.5 text-theme-secondary" />
                   Navigate to Venue
-                  <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
+                  <ArrowUpRightIcon className="h-3 w-3 opacity-70" />
                 </a>
               </div>
+
+              {/* COUNTDOWN: Time Until We Celebrate */}
+              {primaryEvent && (
+                <div className="space-y-3 text-center">
+                  <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
+                    <HourglassIcon className="h-3.5 w-3.5 shrink-0 motion-safe:animate-[hourglass-flip_6s_cubic-bezier(0.22,1,0.36,1)_infinite]" />
+                    Time Until We Celebrate
+                  </span>
+                  <Countdown event={primaryEvent} />
+                </div>
+              )}
             </section>
 
             {/* Closing Quote & Squaredge Watermark */}
-            <footer className="flex flex-col items-center gap-4 text-center text-sm leading-relaxed text-theme-muted">
+            <footer className="flex flex-col items-center gap-6 pt-3 text-center text-sm leading-relaxed text-theme-muted">
               <p>{wedding.quote}</p>
               <SquaredgeBadge />
             </footer>

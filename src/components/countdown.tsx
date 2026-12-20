@@ -10,7 +10,7 @@ export function Countdown({ event }: CountdownProps) {
 
   if (countdown.status !== "upcoming") {
     return (
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-theme-primary/12 bg-theme-surface/80 px-5 py-4 text-center">
+      <div className="mx-auto w-full max-w-md text-center">
         <p className="font-display text-3xl font-bold text-theme-primary">
           {countdown.status === "live" ? "Celebrating Today" : "Happily Ever After"}
         </p>
@@ -27,40 +27,30 @@ export function Countdown({ event }: CountdownProps) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-theme-primary/12 bg-theme-surface/80 p-3.5 text-center sm:p-4">
-      <p className="mb-3 text-xs font-medium tracking-wide text-theme-muted">
+    <div className="mx-auto w-full max-w-md text-center">
+      <p className="mb-3 text-sm font-medium tracking-wide text-theme-muted sm:text-base">
         Counting down to <span className="font-semibold text-theme-primary">{event.dateLabel}</span>
       </p>
-      <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
-        {units.map((item, idx) => {
+      <div className="grid grid-cols-4 divide-x divide-theme-primary/15 rounded-2xl border border-theme-primary/20 bg-theme-surface/55 py-3.5 shadow-xs sm:py-4">
+        {units.map((item) => {
           const padded = String(item.value).padStart(2, "0");
           return (
-            <div key={item.unit} className="flex flex-1 items-center gap-1.5 sm:gap-2.5">
-              <div
-                aria-label={`${padded} ${item.unit}`}
-                className={`relative flex-1 overflow-hidden rounded-xl border bg-gradient-to-b py-2.5 ring-1 ring-inset ring-white/50 sm:py-3 ${
-                  item.accent
-                    ? "border-theme-secondary/45 from-theme-surface to-theme-bg shadow-[0_3px_0_0_color-mix(in_srgb,var(--theme-secondary)_25%,transparent)]"
-                    : "border-theme-primary/18 from-theme-surface/95 to-theme-bg/85 shadow-[0_3px_0_0_color-mix(in_srgb,var(--theme-primary)_14%,transparent)]"
+            <div
+              key={item.unit}
+              aria-label={`${padded} ${item.unit}`}
+              className="flex flex-col items-center justify-center gap-1 px-1"
+            >
+              <p
+                key={padded}
+                className={`font-num text-3xl leading-none font-semibold tabular-nums lining-nums motion-safe:animate-[calendar-flip_0.45s_cubic-bezier(0.22,1,0.36,1)_both] sm:text-4xl ${
+                  item.accent ? "text-theme-secondary" : "text-theme-primary"
                 }`}
               >
-                <p
-                  key={padded}
-                  className={`font-num origin-top text-2xl leading-none font-semibold tabular-nums motion-safe:animate-[calendar-flip_0.45s_cubic-bezier(0.22,1,0.36,1)_both] sm:text-3xl lg:text-4xl ${
-                    item.accent ? "text-theme-secondary" : "text-theme-primary"
-                  }`}
-                >
-                  {padded}
-                </p>
-              </div>
-              {idx < units.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="font-num text-lg font-semibold text-theme-primary/35 select-none sm:text-xl"
-                >
-                  :
-                </span>
-              )}
+                {padded}
+              </p>
+              <span className="text-[10px] font-semibold tracking-[0.16em] text-theme-muted uppercase">
+                {item.unit}
+              </span>
             </div>
           );
         })}

@@ -47,7 +47,7 @@ body {
 @theme {
   --font-sans: "Open Sans", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: "Dancing Script", cursive;
-  --font-num: "Outfit", "Open Sans", sans-serif;
+  --font-num: "Cinzel", Georgia, serif;
 }
 
 @theme inline {
@@ -177,17 +177,6 @@ body {
   }
 }
 
-@keyframes panel-enter {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @keyframes stagger-fade-up {
   0% {
     opacity: 0;
@@ -207,5 +196,19 @@ body {
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hourglass-flip {
+  0%,
+  35% {
+    transform: rotate(0deg);
+  }
+  50%,
+  85% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }

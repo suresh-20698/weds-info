@@ -40,24 +40,35 @@ export function buildGoogleCalendarUrl(event: CalendarEventInput): string {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function downloadIcsFile(event: CalendarEventInput, filename: string): void {
-  const uid = `${toUtcCalendarStamp(event.startIso)}-${filename}@wedcraft-squaredge`;
+export function downloadIcsEvents(events: CalendarEventInput[], filename: string): void {
   const nowStamp = toUtcCalendarStamp(new Date().toISOString());
+
+  const eventBlocks = events.flatMap((event, index) => {
+    const uid = `${toUtcCalendarStamp(event.startIso)}-${filename}-${index}@wedcraft-squaredge`;
+    return [
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      `DTSTAMP:${nowStamp}`,
+      `DTSTART:${toUtcCalendarStamp(event.startIso)}`,
+      `DTEND:${toUtcCalendarStamp(event.endIso)}`,
+      `SUMMARY:${escapeIcsText(event.title)}`,
+      `DESCRIPTION:${escapeIcsText(event.description)}`,
+      `LOCATION:${escapeIcsText(event.location)}`,
+      "BEGIN:VALARM",
+      "TRIGGER:-P1D",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeIcsText(`Reminder: ${event.title}`)}`,
+      "END:VALARM",
+      "END:VEVENT",
+    ];
+  });
 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Wedding Info//EN",
+    "PRODID:-//WedCraft by Squaredge//EN",
     "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:${uid}`,
-    `DTSTAMP:${nowStamp}`,
-    `DTSTART:${toUtcCalendarStamp(event.startIso)}`,
-    `DTEND:${toUtcCalendarStamp(event.endIso)}`,
-    `SUMMARY:${escapeIcsText(event.title)}`,
-    `DESCRIPTION:${escapeIcsText(event.description)}`,
-    `LOCATION:${escapeIcsText(event.location)}`,
-    "END:VEVENT",
+    ...eventBlocks,
     "END:VCALENDAR",
   ];
 
