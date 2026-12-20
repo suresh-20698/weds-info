@@ -39,7 +39,7 @@ const HIGHLIGHTS = [
 export function RequestQuote() {
   return (
     <div
-      className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#faf6ee] text-[#2c251d]"
+      className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#faf6ee] text-[#2c251d]"
       style={{
         backgroundImage: [
           "radial-gradient(circle at 15% 15%, rgba(184, 134, 11, 0.12) 0%, transparent 45%)",

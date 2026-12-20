@@ -144,24 +144,6 @@ function WaveBackdrop({ theme }: BackdropProps) {
           <stop offset="0%" stopColor={palette.swellLight} stopOpacity="0.7" />
           <stop offset="100%" stopColor={palette.swellLight} stopOpacity="0" />
         </radialGradient>
-
-        <filter id="ocean-caustic" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.012 0.024"
-            numOctaves="3"
-            seed="7"
-            result="ripples"
-          />
-          <feDisplacementMap in="SourceGraphic" in2="ripples" scale="12" />
-        </filter>
-        <filter id="foam-glow" x="-10%" y="-20%" width="120%" height="140%">
-          <feGaussianBlur stdDeviation="3.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
       </defs>
 
       <rect width="1440" height="900" fill="url(#ocean-depth)" />
@@ -191,7 +173,7 @@ function WaveBackdrop({ theme }: BackdropProps) {
 
       {/* Incoming waves surging from bottom & receding */}
       <g className="motion-safe:animate-[peacock-rise_2.6s_cubic-bezier(0.22,1,0.36,1)_both]">
-        <g filter="url(#ocean-caustic)">
+        <g>
           {waveLayers.map((layer) => (
             <path
               key={layer.id}
@@ -204,7 +186,7 @@ function WaveBackdrop({ theme }: BackdropProps) {
         </g>
 
         {/* Luminous curling crest lips & trailing foam lace */}
-        <g fill="none" filter="url(#foam-glow)" strokeLinecap="round">
+        <g fill="none" strokeLinecap="round">
           {waveLayers.map((layer) => (
             <g
               key={`crest-${layer.id}`}
@@ -277,21 +259,6 @@ export function Backdrop({ theme }: BackdropProps) {
         }}
       />
       {theme === "peacock" ? <PeacockBackdrop /> : <WaveBackdrop theme={theme} />}
-      {/* Subtle tactile cardstock grain */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.035] mix-blend-multiply"
-        aria-hidden="true"
-      >
-        <filter id="paper-grain">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.8"
-            numOctaves="3"
-            stitchTiles="stitch"
-          />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#paper-grain)" />
-      </svg>
     </div>
   );
 }

@@ -1,7 +1,22 @@
 @import "tailwindcss";
 
 html {
+  height: 100%;
   scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--theme-bg);
+  color: var(--theme-fg);
+}
+
+#root {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 @supports not selector(::-webkit-scrollbar) {
@@ -48,8 +63,8 @@ html {
 }
 
 :root {
-  --theme-bg: #ffffff;
-  --theme-fg: #111827;
+  --theme-bg: #faf6ee;
+  --theme-fg: #2c251d;
   --theme-surface: #f9fafb;
   --theme-primary: #111827;
   --theme-secondary: #4b5563;
@@ -186,11 +201,11 @@ html {
 
 @keyframes calendar-flip {
   0% {
-    opacity: 0.35;
-    transform: perspective(260px) rotateX(-75deg);
+    opacity: 0.4;
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
-    transform: perspective(260px) rotateX(0deg);
+    transform: translate3d(0, 0, 0);
   }
 }

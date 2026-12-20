@@ -32,7 +32,7 @@ export function Countdown({ event }: CountdownProps) {
 
   return (
     <div className="mt-7 w-full max-w-md">
-      <div className="rounded-3xl border border-theme-primary/15 bg-theme-bg/50 p-3.5 shadow-sm backdrop-blur-md sm:p-4">
+      <div className="rounded-3xl border border-theme-primary/15 bg-theme-bg/75 p-3.5 shadow-sm backdrop-blur-sm sm:p-4">
         <p className="mb-3 text-xs font-medium tracking-wide text-theme-muted">
           Counting down to{" "}
           <span className="font-semibold text-theme-primary">{event.dateLabel}</span>

@@ -60,7 +60,7 @@ export function AddToCalendar({ options }: AddToCalendarProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-theme-primary/25 bg-theme-bg/65 px-5 py-3 text-sm font-semibold text-theme-primary shadow-sm backdrop-blur-xs transition-colors hover:border-theme-primary/45 hover:bg-theme-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg lg:py-2.5"
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-theme-primary/25 bg-theme-surface/90 px-5 py-3 text-sm font-semibold text-theme-primary shadow-sm transition-colors hover:border-theme-primary/45 hover:bg-theme-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg lg:py-2.5"
       >
         <CalendarIcon className="h-4 w-4 text-theme-secondary" />
         Save the Date
