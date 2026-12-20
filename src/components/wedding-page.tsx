@@ -50,15 +50,15 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
       >
         <Backdrop theme={wedding.theme} />
 
-        <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,72rem)] flex-1 flex-col justify-between gap-7 px-4 pt-16 pb-7 sm:gap-9 sm:px-6 sm:pt-20 sm:pb-9 lg:gap-12 lg:px-10 lg:pt-24 lg:pb-12">
+        <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,72rem)] flex-1 flex-col justify-between gap-8 px-4 pt-8 pb-7 sm:gap-10 sm:px-6 sm:pt-10 sm:pb-9 lg:gap-12 lg:px-10 lg:py-12">
           {/* Top Hero: Warm Welcome -> Invitation to Occasion -> of Couple Names */}
-          <header className="my-auto flex flex-col items-center pt-2 text-center">
+          <header className="my-auto flex flex-col items-center text-center">
             <p className="max-w-lg text-sm leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.15s_both] sm:text-base">
               {wedding.blessing}
             </p>
 
             <div
-              className="my-4 flex items-center gap-3 text-theme-secondary/60 motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.35s_both]"
+              className="my-6 flex items-center gap-3 text-theme-secondary/60 motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.35s_both] sm:my-7"
               aria-hidden="true"
             >
               <span className="h-px w-10 bg-current" />
@@ -70,21 +70,19 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
               You are cordially invited to the
             </p>
 
-            <div className="mt-2 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.65s_both] sm:text-sm">
-              <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
-              <span>{wedding.occasion}</span>
-              <span className="h-px w-6 bg-theme-secondary/50" aria-hidden="true" />
-            </div>
+            <p className="mt-3.5 text-xs font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.65s_both] sm:mt-4 sm:text-sm">
+              {wedding.occasion}
+            </p>
 
-            <p className="mt-2.5 text-xs font-medium tracking-[0.22em] text-theme-muted lowercase italic motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.8s_both]">
+            <p className="font-display mt-3.5 text-xl font-semibold text-theme-muted motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_0.8s_both] sm:mt-4 sm:text-2xl">
               of
             </p>
 
-            <h1 className="mt-2 font-display text-5xl leading-[1.02] font-bold tracking-normal text-theme-primary sm:text-6xl lg:text-[5.25rem]">
+            <h1 className="mt-3.5 font-display text-5xl leading-[1.02] font-bold tracking-normal text-theme-primary sm:mt-4 sm:text-6xl lg:text-[5.25rem]">
               <span className="block motion-safe:animate-[name-reveal-left_1.5s_cubic-bezier(0.22,1,0.36,1)_0.9s_both]">
                 {wedding.groom}
               </span>
-              <span className="my-1 flex items-center justify-center gap-3 text-3xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_1.1s_both] sm:text-4xl lg:text-[2.6rem]">
+              <span className="my-2 flex items-center justify-center gap-3 text-3xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_1.2s_cubic-bezier(0.22,1,0.36,1)_1.1s_both] sm:my-2.5 sm:text-4xl lg:text-[2.6rem]">
                 <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
                 <span>&amp;</span>
                 <span className="h-px w-8 bg-theme-secondary/40" aria-hidden="true" />
