@@ -28,10 +28,10 @@ export function Countdown({ event }: CountdownProps) {
 
   return (
     <div className="mx-auto w-full max-w-md text-center">
-      <p className="mb-3 text-sm font-medium tracking-wide text-theme-muted sm:text-base">
+      <p className="mb-3 text-xs font-medium tracking-wide text-theme-muted sm:text-sm">
         Counting down to <span className="font-semibold text-theme-primary">{event.dateLabel}</span>
       </p>
-      <div className="grid grid-cols-4 divide-x divide-theme-primary/20 rounded-2xl border border-theme-primary/25 bg-theme-surface/80 py-3.5 shadow-xs backdrop-blur-[4px] sm:py-4">
+      <div className="grid grid-cols-4 divide-x divide-theme-primary/20 rounded-2xl border border-theme-primary/25 bg-theme-surface/80 py-3 shadow-xs backdrop-blur-[4px] sm:py-3.5">
         {units.map((item) => {
           const padded = String(item.value).padStart(2, "0");
           return (
@@ -42,7 +42,7 @@ export function Countdown({ event }: CountdownProps) {
             >
               <p
                 key={padded}
-                className={`font-num text-3xl leading-none font-semibold tabular-nums lining-nums motion-safe:animate-[calendar-flip_0.35s_cubic-bezier(0.22,1,0.36,1)_both] sm:text-4xl ${
+                className={`font-num text-2xl leading-none font-semibold tabular-nums lining-nums motion-safe:animate-[calendar-flip_0.35s_cubic-bezier(0.22,1,0.36,1)_both] sm:text-3xl ${
                   item.accent ? "text-theme-secondary" : "text-theme-primary"
                 }`}
               >

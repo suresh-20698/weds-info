@@ -120,6 +120,17 @@ function createGrainPatternUrl(): string | null {
 
 const GRAIN_PATTERN_URL = createGrainPatternUrl();
 
+function getStarlitOrbits(width: number, height: number) {
+  const maxRx = Math.min(width * 0.45, height * 0.62);
+  const maxRy = Math.min(height * 0.38, maxRx * 0.92);
+  return [
+    { rx: maxRx * 0.55, ry: maxRy * 0.55, speed: 0.08, phase: 0.5, nodeSize: 3.4, dashed: false },
+    { rx: maxRx * 0.7, ry: maxRy * 0.7, speed: -0.055, phase: 1.9, nodeSize: 6.2, dashed: false },
+    { rx: maxRx * 0.85, ry: maxRy * 0.85, speed: 0.038, phase: 3.8, nodeSize: 5.5, dashed: true },
+    { rx: maxRx, ry: maxRy, speed: -0.025, phase: 5.1, nodeSize: 4.4, dashed: false },
+  ];
+}
+
 function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -275,13 +286,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
 
         const orbitCenterX = width * 0.5;
         const orbitCenterY = height * 0.47;
-        const baseRadius = Math.min(width, height) * 0.42;
-        const staticOrbits = [
-          { rx: baseRadius * 1.05, ry: baseRadius * 0.54, dashed: false },
-          { rx: baseRadius * 1.32, ry: baseRadius * 0.68, dashed: false },
-          { rx: baseRadius * 1.6, ry: baseRadius * 0.82, dashed: true },
-          { rx: baseRadius * 1.88, ry: baseRadius * 0.96, dashed: false },
-        ];
+        const staticOrbits = getStarlitOrbits(width, height);
 
         sctx.save();
         sctx.translate(orbitCenterX, orbitCenterY);
@@ -434,13 +439,21 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
       if (!canvas) {
         return;
       }
+      const nextWidth = canvas.clientWidth || window.innerWidth;
+      const nextHeight = canvas.clientHeight || window.innerHeight;
+      if (width > 0 && nextWidth === width && Math.abs(nextHeight - height) < 120) {
+        return;
+      }
+      const widthChanged = Math.abs(nextWidth - width) > 2;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = canvas.clientWidth || window.innerWidth;
-      height = canvas.clientHeight || window.innerHeight;
+      width = nextWidth;
+      height = nextHeight;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      initParticles();
+      if (widthChanged || (stars.length === 0 && coastalClouds.length === 0)) {
+        initParticles();
+      }
       buildStaticCaches();
     }
 
@@ -489,16 +502,10 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
       }
       ctx.restore();
 
-      // 2. Enlarged tilted orbital rings framing the hero cleanly without crossing couple names
+      // 2. Viewport-fitted tilted orbital rings framing the hero cleanly
       const orbitCenterX = width * 0.5;
       const orbitCenterY = height * 0.47;
-      const baseRadius = Math.min(width, height) * 0.42;
-      const orbits = [
-        { rx: baseRadius * 1.05, ry: baseRadius * 0.54, speed: 0.08, phase: 0.5, nodeSize: 3.4 },
-        { rx: baseRadius * 1.32, ry: baseRadius * 0.68, speed: -0.055, phase: 1.9, nodeSize: 6.2 },
-        { rx: baseRadius * 1.6, ry: baseRadius * 0.82, speed: 0.038, phase: 3.8, nodeSize: 5.5 },
-        { rx: baseRadius * 1.88, ry: baseRadius * 0.96, speed: -0.025, phase: 5.1, nodeSize: 4.4 },
-      ];
+      const orbits = getStarlitOrbits(width, height);
 
       ctx.save();
       ctx.translate(orbitCenterX, orbitCenterY);
@@ -1195,13 +1202,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
     };
   }, [theme]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={`absolute inset-0 h-full w-full ${theme === "lagoon" ? "blur-[1.5px]" : ""}`}
-    />
-  );
+  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
 }
 
 export function Backdrop({ theme }: BackdropProps) {
@@ -1210,7 +1211,7 @@ export function Backdrop({ theme }: BackdropProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden opacity-85"
+      className="fixed-backdrop pointer-events-none overflow-hidden opacity-85 motion-safe:animate-[backdrop-reveal_0.95s_cubic-bezier(0.22,1,0.36,1)_both]"
     >
       <div
         className="absolute inset-0"
@@ -1248,12 +1249,10 @@ export function Backdrop({ theme }: BackdropProps) {
 
         <ThemeCanvas theme={theme} />
 
-        {/* Scroll-driven horizon glow */}
+        {/* Stationary horizon glow */}
         <div
-          className="absolute inset-x-0 -bottom-24 h-72 rounded-full blur-3xl will-change-transform"
+          className="absolute inset-x-0 -bottom-24 h-72 rounded-full opacity-35 blur-3xl"
           style={{
-            opacity: "calc(0.15 + var(--scroll-progress, 0) * 0.55)",
-            transform: "translate3d(0, calc((1 - var(--scroll-progress, 0)) * 28px), 0)",
             background:
               theme === "starlit"
                 ? "radial-gradient(ellipse at 50% 80%, rgba(120, 124, 136, 0.18) 0%, transparent 70%)"
