@@ -1,3 +1,4 @@
+import { useDocumentTitle } from "../hooks/use-document-title";
 import { ArrowUpRightIcon, CalendarIcon, HeartIcon, MapPinIcon } from "./icons";
 
 const QUOTE_EMAIL = "imsuresh20698@gmail.com";
@@ -37,6 +38,8 @@ const HIGHLIGHTS = [
 ] as const;
 
 export function RequestQuote() {
+  useDocumentTitle("WedCraft by Squaredge — Digital Wedding Invitations");
+
   return (
     <div
       className="relative flex w-full flex-1 flex-col overflow-x-hidden bg-[#faf6ee] text-[#2c251d]"
@@ -48,8 +51,6 @@ export function RequestQuote() {
         ].join(", "),
       }}
     >
-      <title>WedCraft by Squaredge — Digital Wedding Invitations</title>
-
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-8 px-5 py-12 text-center sm:px-8 sm:py-16">
         <header className="space-y-3">
           <h1 className="font-display text-5xl leading-tight font-normal text-[#1f2a24] sm:text-6xl">

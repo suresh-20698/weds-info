@@ -1,4 +1,4 @@
-export type WeddingTheme = "peacock" | "ocean";
+export type WeddingTheme = "starlit" | "lagoon";
 
 export interface CeremonyEvent {
   id: string;
@@ -36,8 +36,8 @@ const SHARED_VENUE = {
 
 export const weddings: WeddingData[] = [
   {
-    slug: "mp-01-feb-2027",
-    title: "Manimaran weds Parkavi",
+    slug: "parkavi-manimaran",
+    title: "Parkavi & Manimaran — Engagement & Wedding · Jan 31 – Feb 1, 2027",
     groom: "Manimaran",
     bride: "Parkavi",
     occasion: "Engagement & Wedding Ceremony",
@@ -45,7 +45,7 @@ export const weddings: WeddingData[] = [
     quote:
       "Together with our families, we joyfully invite you to share in our happiness as we begin our forever.",
     blessing: SHARED_BLESSING,
-    theme: "peacock",
+    theme: "starlit",
     venue: SHARED_VENUE,
     events: [
       {
@@ -67,8 +67,8 @@ export const weddings: WeddingData[] = [
     ],
   },
   {
-    slug: "ra-12-feb-2027",
-    title: "Rajesh weds Aishwarya",
+    slug: "aishwarya-rajesh",
+    title: "Aishwarya & Rajesh — Reception & Wedding · Feb 11 – Feb 12, 2027",
     groom: "Rajesh",
     bride: "Aishwarya",
     occasion: "Reception & Wedding Ceremony",
@@ -76,7 +76,7 @@ export const weddings: WeddingData[] = [
     quote:
       "Two hearts, one journey — come celebrate with us, share your laughter, and bless our new beginning.",
     blessing: SHARED_BLESSING,
-    theme: "ocean",
+    theme: "lagoon",
     venue: SHARED_VENUE,
     events: [
       {
