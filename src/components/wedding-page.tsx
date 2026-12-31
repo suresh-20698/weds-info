@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { WeddingData } from "../data/weddings";
 import { useDocumentTheme } from "../hooks/use-document-theme";
 import { useDocumentTitle } from "../hooks/use-document-title";
@@ -6,7 +6,7 @@ import { useInView } from "../hooks/use-in-view";
 import { AddToCalendar } from "./add-to-calendar";
 import { Backdrop } from "./backdrop";
 import { Countdown } from "./countdown";
-import { ArrowUpRightIcon, CalendarIcon, HourglassIcon, MapPinIcon } from "./icons";
+import { ArrowDownIcon, ArrowUpRightIcon, CalendarIcon, HourglassIcon, MapPinIcon } from "./icons";
 import { OrnamentalDivider } from "./ornaments";
 import { SquaredgeBadge } from "./squaredge-badge";
 
@@ -19,6 +19,39 @@ function prefersReducedMotion(): boolean {
     return false;
   }
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function slowScrollTo(element: HTMLElement | null, durationMs = 950): void {
+  if (!element) {
+    return;
+  }
+  if (prefersReducedMotion()) {
+    element.scrollIntoView({ behavior: "auto", block: "start" });
+    return;
+  }
+
+  const startY = window.scrollY;
+  const targetY = Math.max(0, startY + element.getBoundingClientRect().top - 24);
+  const distance = targetY - startY;
+  if (Math.abs(distance) < 2) {
+    return;
+  }
+
+  const startTime = performance.now();
+
+  function step(now: number) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / durationMs);
+    const eased =
+      progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+    window.scrollTo({ top: startY + distance * eased, behavior: "instant" });
+    if (progress < 1) {
+      window.requestAnimationFrame(step);
+    }
+  }
+
+  window.requestAnimationFrame(step);
 }
 
 function RevealOnScroll({
@@ -53,8 +86,33 @@ function RevealOnScroll({
 export function WeddingPage({ wedding }: WeddingPageProps) {
   useDocumentTheme(wedding.theme);
   useDocumentTitle(wedding.title);
-  const { ref: timelineRef, isInView: timelineInView } = useInView<HTMLDivElement>();
+  const detailsRef = useRef<HTMLElement | null>(null);
   const [heroReady, setHeroReady] = useState(prefersReducedMotion);
+  const [showScrollHint, setShowScrollHint] = useState(false);
+
+  useEffect(() => {
+    function updateScrollHint() {
+      const node = detailsRef.current;
+      if (!node) {
+        return;
+      }
+      const rect = node.getBoundingClientRect();
+      const hasContentBelow = rect.bottom > window.innerHeight + 16;
+      const notScrolledIntoDetails = rect.top > window.innerHeight * 0.35;
+      setShowScrollHint(hasContentBelow && notScrolledIntoDetails);
+    }
+
+    updateScrollHint();
+    window.addEventListener("scroll", updateScrollHint, { passive: true });
+    window.addEventListener("resize", updateScrollHint, { passive: true });
+    window.addEventListener("pageshow", updateScrollHint);
+
+    return () => {
+      window.removeEventListener("scroll", updateScrollHint);
+      window.removeEventListener("resize", updateScrollHint);
+      window.removeEventListener("pageshow", updateScrollHint);
+    };
+  }, []);
 
   useEffect(() => {
     if (heroReady) {
@@ -63,9 +121,20 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
 
     const timer = window.setTimeout(() => {
       setHeroReady(true);
-    }, 1_800);
+    }, 1_100);
 
-    return () => window.clearTimeout(timer);
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setHeroReady(true);
+      }
+    }
+
+    window.addEventListener("pageshow", onPageShow);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, [heroReady]);
 
   const firstEvent = wedding.events[0];
@@ -99,154 +168,152 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
     >
       <Backdrop theme={wedding.theme} />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-[min(94vw,68rem)] flex-1 flex-col justify-between gap-8 px-4 pt-12 pb-7 sm:gap-10 sm:px-6 sm:pt-12 sm:pb-9 lg:gap-12 lg:px-10 lg:py-12">
-        {/* Top Hero: Warm Welcome -> Invitation to Occasion -> Couple Names */}
-        <header className="my-auto flex flex-col items-center text-center">
-          <p className="max-w-lg text-[13px] leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_1s_cubic-bezier(0.22,1,0.36,1)_0.65s_both] sm:text-sm">
+      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-10 sm:gap-8 sm:px-6 sm:pb-12">
+        {/* Top Hero: Balanced fold so the animated backdrop shines and details peek below */}
+        <header className="flex min-h-[68svh] flex-col items-center justify-center py-8 text-center">
+          <p className="max-w-md text-[13px] leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_0.8s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] sm:text-sm">
             {wedding.blessing}
           </p>
 
           <OrnamentalDivider
             theme={wedding.theme}
             variant="heart"
-            className="my-5 motion-safe:animate-[stagger-fade-up_0.95s_cubic-bezier(0.22,1,0.36,1)_0.85s_both] sm:my-6"
+            className="my-4 motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_0.34s_both] sm:my-5"
           />
 
-          <p className="text-[11px] font-medium tracking-[0.18em] text-theme-muted uppercase motion-safe:animate-[stagger-fade-up_0.95s_cubic-bezier(0.22,1,0.36,1)_1.02s_both]">
+          <p className="text-[11px] font-medium tracking-[0.18em] text-theme-muted uppercase motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_0.46s_both]">
             You are cordially invited to the
           </p>
 
-          <p className="mt-3 text-[11px] font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_0.95s_cubic-bezier(0.22,1,0.36,1)_1.18s_both] sm:mt-3.5 sm:text-xs">
+          <p className="mt-1.5 text-[11px] font-semibold tracking-[0.18em] text-theme-secondary uppercase motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_0.58s_both] sm:text-xs">
             {wedding.occasion}
           </p>
 
-          <p className="font-display mt-3 text-lg font-semibold text-theme-muted motion-safe:animate-[stagger-fade-up_0.9s_cubic-bezier(0.22,1,0.36,1)_1.32s_both] sm:mt-3.5 sm:text-xl">
+          <p className="font-display mt-2 text-lg font-semibold text-theme-muted motion-safe:animate-[stagger-fade-up_0.7s_cubic-bezier(0.22,1,0.36,1)_0.68s_both] sm:text-xl">
             of
           </p>
 
-          <h1 className="mt-3 font-display text-[2.5rem] leading-[1.18] font-bold tracking-normal text-theme-primary sm:mt-3.5 sm:text-5xl lg:text-6xl">
-            <span className="block motion-safe:animate-[stagger-fade-up_1.1s_cubic-bezier(0.22,1,0.36,1)_1.42s_both]">
-              <span className="foil-ink inline-block px-3 py-1.5">{wedding.bride}</span>
+          <h1 className="mt-2 font-display text-[2.75rem] leading-[1.12] font-bold tracking-normal text-theme-primary drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-[4.25rem]">
+            <span className="block motion-safe:animate-[stagger-fade-up_0.9s_cubic-bezier(0.22,1,0.36,1)_0.78s_both]">
+              <span className="foil-ink inline-block px-3 py-1">{wedding.bride}</span>
             </span>
-            <span className="my-0.5 flex items-center justify-center gap-3 text-2xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_0.9s_cubic-bezier(0.22,1,0.36,1)_1.58s_both] sm:my-1 sm:text-3xl lg:text-4xl">
+            <span className="my-0.5 flex items-center justify-center gap-3 text-2xl font-semibold text-theme-secondary motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_0.9s_both] sm:text-3xl lg:text-4xl">
               <span className="h-px w-7 bg-theme-secondary/40" aria-hidden="true" />
               <span>&amp;</span>
               <span className="h-px w-7 bg-theme-secondary/40" aria-hidden="true" />
             </span>
-            <span className="block motion-safe:animate-[stagger-fade-up_1.1s_cubic-bezier(0.22,1,0.36,1)_1.7s_both]">
-              <span className="foil-ink inline-block px-3 py-1.5">{wedding.groom}</span>
+            <span className="block motion-safe:animate-[stagger-fade-up_0.9s_cubic-bezier(0.22,1,0.36,1)_1.02s_both]">
+              <span className="foil-ink inline-block px-3 py-1">{wedding.groom}</span>
             </span>
           </h1>
+
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-theme-secondary/30 bg-theme-surface/55 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.16em] text-theme-primary uppercase backdrop-blur-[4px] motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_1.15s_both]">
+            <CalendarIcon className="h-3 w-3 text-theme-secondary" />
+            <span>{wedding.dateSummary}</span>
+          </p>
+
+          <button
+            type="button"
+            onClick={(event) => {
+              event.currentTarget.blur();
+              slowScrollTo(detailsRef.current);
+            }}
+            aria-label="Scroll to ceremony details"
+            aria-hidden={!showScrollHint}
+            tabIndex={showScrollHint ? 0 : -1}
+            className={`mt-5 inline-flex cursor-pointer flex-col items-center gap-1.5 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-theme-secondary uppercase transition-opacity duration-300 hover:text-theme-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_1.28s_both] ${
+              showScrollHint ? "opacity-100" : "pointer-events-none opacity-0"
+            }`}
+          >
+            <span>Events &amp; Venue Info</span>
+            <ArrowDownIcon className="h-3.5 w-3.5 motion-safe:animate-[scroll-arrow-blink_1.6s_ease-in-out_infinite]" />
+          </button>
         </header>
 
-        {/* Bottom Panel: When -> Where -> How Much Time Left -> Save the Date */}
-        <div className="space-y-4">
+        {/* Bottom Panel: Single cohesive invitation details card + closing footer */}
+        <div className="space-y-7">
           <section
+            ref={detailsRef}
+            id="ceremony-details"
             aria-label="Ceremony timeline, venue, countdown, and actions"
-            className="mx-auto w-full max-w-3xl space-y-9 sm:space-y-10"
+            className="mx-auto w-full max-w-lg"
           >
-            {/* WHEN + Save the Date */}
-            <RevealOnScroll ready={heroReady} className="flex flex-col items-center gap-6">
-              <div ref={timelineRef} className="w-full space-y-5">
-                <p className="text-center text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
-                  When
-                </p>
-                <div className="relative grid gap-6 md:grid-cols-2 md:gap-8">
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute top-[6px] right-1/4 left-1/4 hidden h-0.5 origin-center bg-gradient-to-r from-theme-secondary/20 via-theme-secondary/65 to-theme-secondary/20 motion-safe:transition-transform motion-safe:duration-[1400ms] motion-safe:delay-300 md:block ${
-                      heroReady && timelineInView ? "scale-x-100" : "scale-x-0"
-                    }`}
-                  />
+            <RevealOnScroll
+              ready={heroReady}
+              className="space-y-6 rounded-3xl border border-theme-secondary/25 bg-theme-surface/35 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[4px] sm:space-y-7 sm:p-7"
+            >
+              {/* Ceremonies + Save the Date */}
+              <div className="flex flex-col items-center gap-4">
+                <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
                   {wedding.events.map((ceremony) => (
-                    <div key={ceremony.id} className="relative pt-7">
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-0 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-theme-secondary bg-theme-surface shadow-xs ring-4 ring-theme-secondary/15"
-                      />
-                      <div className="flex flex-col items-center gap-1 text-center">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-theme-secondary uppercase">
-                          <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
-                          {ceremony.label}
-                        </span>
-                        <p className="text-base font-medium text-theme-primary lg:text-lg">
-                          {ceremony.dateLabel}
-                        </p>
-                        <p className="text-sm font-normal text-theme-muted">{ceremony.timeLabel}</p>
-                      </div>
+                    <div
+                      key={ceremony.id}
+                      className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-theme-secondary/18 bg-theme-surface/25 px-4 py-3.5 text-center"
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-theme-secondary uppercase">
+                        <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                        {ceremony.label}
+                      </span>
+                      <p className="text-base font-medium text-theme-primary">
+                        {ceremony.dateLabel}
+                      </p>
+                      <p className="text-sm font-normal text-theme-muted">{ceremony.timeLabel}</p>
                     </div>
                   ))}
                 </div>
+
+                <AddToCalendar
+                  summaryEvent={summaryCalendarEvent}
+                  events={calendarEvents}
+                  filename={wedding.slug}
+                />
               </div>
 
-              <AddToCalendar
-                summaryEvent={summaryCalendarEvent}
-                events={calendarEvents}
-                filename={wedding.slug}
-              />
-            </RevealOnScroll>
-
-            <RevealOnScroll ready={heroReady} delayMs={60}>
               <OrnamentalDivider theme={wedding.theme} />
-            </RevealOnScroll>
 
-            {/* WHERE + Navigate to Venue */}
-            <RevealOnScroll
-              ready={heroReady}
-              delayMs={100}
-              className="flex flex-col items-center gap-3.5 text-center"
-            >
-              <div className="space-y-1.5">
-                <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
-                  <MapPinIcon className="h-3.5 w-3.5 shrink-0" />
-                  Where
-                </span>
-                <p className="text-base font-medium text-theme-primary sm:text-lg">
-                  {wedding.venue.name}
+              {/* Venue + Navigate to Venue */}
+              <div className="flex flex-col items-center gap-3 text-center">
+                <p className="inline-flex items-center justify-center gap-1.5 text-base font-medium text-theme-primary sm:text-lg">
+                  <MapPinIcon className="h-4 w-4 shrink-0 text-theme-secondary" />
+                  <span>{wedding.venue.name}</span>
                 </p>
+
+                <a
+                  href={wedding.venue.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-theme-primary/20 bg-theme-surface/50 px-4 py-2 text-xs font-medium tracking-wide text-theme-primary shadow-xs backdrop-blur-[4px] transition-all duration-200 hover:-translate-y-0.5 hover:border-theme-primary/40 hover:bg-theme-surface/75 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg"
+                >
+                  <MapPinIcon className="h-3.5 w-3.5 text-theme-secondary" />
+                  Navigate to Venue
+                  <ArrowUpRightIcon className="h-3 w-3 opacity-70" />
+                </a>
               </div>
 
-              <a
-                href={wedding.venue.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-theme-primary/25 bg-theme-surface/80 px-4 py-2 text-xs font-medium tracking-wide text-theme-primary shadow-xs backdrop-blur-[4px] transition-all duration-200 hover:-translate-y-0.5 hover:border-theme-primary/45 hover:bg-theme-surface active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg"
-              >
-                <MapPinIcon className="h-3.5 w-3.5 text-theme-secondary" />
-                Navigate to Venue
-                <ArrowUpRightIcon className="h-3 w-3 opacity-70" />
-              </a>
-            </RevealOnScroll>
-
-            {/* COUNTDOWN: Time Until We Celebrate */}
-            {primaryEvent && (
-              <>
-                <RevealOnScroll ready={heroReady} delayMs={120}>
+              {/* COUNTDOWN: Time Until We Celebrate */}
+              {primaryEvent && (
+                <>
                   <OrnamentalDivider theme={wedding.theme} />
-                </RevealOnScroll>
-                <RevealOnScroll ready={heroReady} delayMs={150} className="space-y-3 text-center">
-                  <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
-                    <HourglassIcon className="h-3.5 w-3.5 shrink-0 motion-safe:animate-[hourglass-flip_6s_cubic-bezier(0.22,1,0.36,1)_infinite]" />
-                    Time Until We Celebrate
-                  </span>
-                  <Countdown event={primaryEvent} />
-                </RevealOnScroll>
-              </>
-            )}
+                  <div className="space-y-2.5 text-center">
+                    <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.22em] text-theme-secondary uppercase">
+                      <HourglassIcon className="h-3.5 w-3.5 shrink-0 motion-safe:animate-[hourglass-flip_6s_cubic-bezier(0.22,1,0.36,1)_infinite]" />
+                      Time Until We Celebrate
+                    </span>
+                    <Countdown event={primaryEvent} />
+                  </div>
+                </>
+              )}
+            </RevealOnScroll>
           </section>
-
-          <RevealOnScroll ready={heroReady} delayMs={140}>
-            <OrnamentalDivider theme={wedding.theme} className="pt-2" />
-          </RevealOnScroll>
 
           {/* Closing Quote & Squaredge Watermark */}
           <RevealOnScroll
             ready={heroReady}
-            delayMs={180}
+            delayMs={120}
             observerOptions={{ threshold: 0.01, rootMargin: "0px" }}
           >
-            <footer className="flex flex-col items-center gap-6 pt-3 text-center text-sm leading-relaxed text-theme-muted">
-              <p>{wedding.quote}</p>
+            <footer className="flex flex-col items-center gap-4 text-center text-sm leading-relaxed text-theme-muted">
+              <p className="max-w-md">{wedding.quote}</p>
               <SquaredgeBadge />
             </footer>
           </RevealOnScroll>

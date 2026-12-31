@@ -10,7 +10,7 @@ export function Countdown({ event }: CountdownProps) {
 
   if (countdown.status !== "upcoming") {
     return (
-      <div className="mx-auto w-full max-w-md text-center">
+      <div className="mx-auto w-full max-w-lg text-center">
         <p className="font-display text-3xl font-bold text-theme-primary">
           {countdown.status === "live" ? "Celebrating Today" : "Happily Ever After"}
         </p>
@@ -27,11 +27,8 @@ export function Countdown({ event }: CountdownProps) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-md text-center">
-      <p className="mb-3 text-xs font-medium tracking-wide text-theme-muted sm:text-sm">
-        Counting down to <span className="font-semibold text-theme-primary">{event.dateLabel}</span>
-      </p>
-      <div className="grid grid-cols-4 divide-x divide-theme-primary/20 rounded-2xl border border-theme-primary/25 bg-theme-surface/80 py-3 shadow-xs backdrop-blur-[4px] sm:py-3.5">
+    <div className="mx-auto w-full max-w-lg text-center">
+      <div className="grid grid-cols-4 divide-x divide-theme-primary/15 rounded-2xl border border-theme-secondary/20 bg-theme-surface/35 py-3 shadow-xs sm:py-3.5">
         {units.map((item) => {
           const padded = String(item.value).padStart(2, "0");
           return (

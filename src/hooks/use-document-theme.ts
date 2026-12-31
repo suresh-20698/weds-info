@@ -2,8 +2,8 @@ import { useLayoutEffect } from "react";
 import type { WeddingTheme } from "../data/weddings";
 
 const THEME_COLORS: Record<WeddingTheme, string> = {
-  starlit: "#101215",
-  lagoon: "#081c2b",
+  starlit: "#09152b",
+  lagoon: "#061521",
 };
 
 const DEFAULT_THEME_COLOR = "#faf6ee";

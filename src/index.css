@@ -116,8 +116,8 @@ body {
 }
 
 [data-theme="starlit"] {
-  --theme-bg: #101215;
-  --theme-surface: #181b20;
+  --theme-bg: #09152b;
+  --theme-surface: #10213f;
   --theme-primary: #f5e2ba;
   --theme-secondary: #d4a656;
   --theme-fg: var(--theme-primary);
@@ -126,8 +126,8 @@ body {
 }
 
 [data-theme="lagoon"] {
-  --theme-bg: #081c2b;
-  --theme-surface: #0e2a3f;
+  --theme-bg: #061521;
+  --theme-surface: #0c2336;
   --theme-primary: #f2dcb2;
   --theme-secondary: #cfa054;
   --theme-fg: var(--theme-primary);
@@ -280,5 +280,17 @@ body {
   }
   100% {
     background-position: 0% 50%;
+  }
+}
+
+@keyframes scroll-arrow-blink {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0);
   }
 }

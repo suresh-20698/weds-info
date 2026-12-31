@@ -37,7 +37,21 @@ export function useInView<T extends HTMLElement = HTMLDivElement>(
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+
+    function onPageShow() {
+      const rect = node?.getBoundingClientRect();
+      if (rect && rect.top < window.innerHeight && rect.bottom > 0) {
+        setIsInView(true);
+        observer.disconnect();
+      }
+    }
+
+    window.addEventListener("pageshow", onPageShow);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, [isInView, root, rootMargin, threshold]);
 
   return { ref, isInView };

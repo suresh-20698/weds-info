@@ -30,7 +30,7 @@ const SHARED_BLESSING =
   "With joyful hearts, we warmly welcome you — your love, presence, and blessings mean the world to us.";
 
 const SHARED_VENUE = {
-  name: "Siva Chidambaram Pillai Mandapam",
+  name: "Siva Chidambaram Pillai Mandapam, Thanjavur",
   mapUrl: "https://maps.app.goo.gl/vAHAiQAVsVutTS5u5",
 };
 

@@ -13,7 +13,7 @@ interface AddToCalendarProps {
 }
 
 const SAVE_DATE_CLASS =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-theme-primary/25 bg-theme-surface/80 px-4 py-2 text-xs font-medium tracking-wide text-theme-primary shadow-xs backdrop-blur-[4px] transition-all duration-200 hover:-translate-y-0.5 hover:border-theme-primary/45 hover:bg-theme-surface active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg";
+  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-theme-primary/20 bg-theme-surface/50 px-4 py-2 text-xs font-medium tracking-wide text-theme-primary shadow-xs backdrop-blur-[4px] transition-all duration-200 hover:-translate-y-0.5 hover:border-theme-primary/40 hover:bg-theme-surface/75 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-bg";
 
 const isApple = isAppleDevice();
 
@@ -42,8 +42,7 @@ export function AddToCalendar({ summaryEvent, events, filename }: AddToCalendarP
       )}
 
       <p className="max-w-xs text-xs leading-relaxed text-theme-muted">
-        Save the celebration to your calendar and set a reminder so there&apos;s no last-minute
-        hustle.
+        Save the events to your calendar and set a reminder so there&apos;s no last-minute hustle.
       </p>
     </div>
   );
