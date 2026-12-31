@@ -74,7 +74,7 @@ function RevealOnScroll({
     <div
       ref={ref}
       style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
-      className={`motion-safe:transition-[opacity,translate] motion-safe:duration-[1600ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
+      className={`motion-safe:transition-[opacity,translate] motion-safe:duration-[750ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
       } ${className}`}
     >
@@ -169,8 +169,8 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
       <Backdrop theme={wedding.theme} />
 
       <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-10 sm:gap-8 sm:px-6 sm:pb-12">
-        {/* Top Hero: Balanced fold so the animated backdrop shines and details peek below */}
-        <header className="flex min-h-[68svh] flex-col items-center justify-center py-8 text-center">
+        {/* Top Hero: Full-fold on mobile so the card stays below the fold; 72lvh on larger screens */}
+        <header className="flex min-h-[94vh] min-h-[94lvh] flex-col items-center justify-start pt-8 pb-6 text-center sm:min-h-[72vh] sm:min-h-[72lvh] sm:justify-center sm:py-8">
           <p className="max-w-md text-[13px] leading-relaxed text-theme-muted motion-safe:animate-[stagger-fade-up_0.8s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] sm:text-sm">
             {wedding.blessing}
           </p>
@@ -221,7 +221,7 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
             aria-label="Scroll to ceremony details"
             aria-hidden={!showScrollHint}
             tabIndex={showScrollHint ? 0 : -1}
-            className={`mt-5 inline-flex cursor-pointer flex-col items-center gap-1.5 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-theme-secondary uppercase transition-opacity duration-300 hover:text-theme-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_1.28s_both] ${
+            className={`mt-5 inline-flex cursor-pointer flex-col items-center gap-1.5 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-theme-secondary uppercase drop-shadow-[0_1px_6px_rgba(9,21,43,0.9)] transition-opacity duration-300 hover:text-theme-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/50 motion-safe:animate-[stagger-fade-up_0.75s_cubic-bezier(0.22,1,0.36,1)_1.28s_both] ${
               showScrollHint ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
           >
@@ -309,8 +309,7 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
           {/* Closing Quote & Squaredge Watermark */}
           <RevealOnScroll
             ready={heroReady}
-            delayMs={120}
-            observerOptions={{ threshold: 0.01, rootMargin: "0px" }}
+            observerOptions={{ threshold: 0.01, rootMargin: "140px 0px 140px 0px" }}
           >
             <footer className="flex flex-col items-center gap-4 text-center text-sm leading-relaxed text-theme-muted">
               <p className="max-w-md">{wedding.quote}</p>

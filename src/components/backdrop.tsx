@@ -150,7 +150,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
         const cols = width < 640 ? 9 : 14;
         const rows = width < 640 ? 8 : 7;
         const cellW = width / cols;
-        const cellH = (height * 0.59) / rows;
+        const cellH = (height * 0.68) / rows;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const roll = Math.random();
@@ -173,7 +173,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
 
         // Intentional warm-gold fireflies high in the mountain & mandap air space (well above water & bridge)
         const fireflyCount = width < 640 ? 7 : 10;
-        const horizonY = height * 0.62;
+        const horizonY = height * 0.72;
         const pavX = width < 640 ? width * 0.76 : width * 0.78;
         for (let i = 0; i < fireflyCount; i++) {
           const nearMandap = i % 2 === 0;
@@ -232,7 +232,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
 
       if (theme === "starlit") {
         // Pre-render starlit sky, layered mountains behind lake, bridge with couple, mandap & calm water
-        const horizonY = height * 0.62;
+        const horizonY = height * 0.72;
 
         const skyGrad = sctx.createLinearGradient(0, 0, 0, horizonY);
         skyGrad.addColorStop(0, "rgba(9, 21, 43, 0)");
@@ -244,14 +244,14 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
         // Distant mountain range behind the lake
         sctx.beginPath();
         sctx.moveTo(0, horizonY);
-        sctx.lineTo(0, horizonY - 38);
-        sctx.lineTo(width * 0.14, horizonY - 76);
-        sctx.lineTo(width * 0.28, horizonY - 40);
-        sctx.lineTo(width * 0.44, horizonY - 86);
-        sctx.lineTo(width * 0.6, horizonY - 44);
-        sctx.lineTo(width * 0.76, horizonY - 78);
-        sctx.lineTo(width * 0.9, horizonY - 42);
-        sctx.lineTo(width, horizonY - 58);
+        sctx.lineTo(0, horizonY - 26);
+        sctx.lineTo(width * 0.14, horizonY - 52);
+        sctx.lineTo(width * 0.28, horizonY - 28);
+        sctx.lineTo(width * 0.44, horizonY - 58);
+        sctx.lineTo(width * 0.6, horizonY - 30);
+        sctx.lineTo(width * 0.76, horizonY - 54);
+        sctx.lineTo(width * 0.9, horizonY - 28);
+        sctx.lineTo(width, horizonY - 40);
         sctx.lineTo(width, horizonY);
         sctx.closePath();
         sctx.fillStyle = "rgba(12, 30, 66, 0.88)";
@@ -260,22 +260,22 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
         // Closer mountain ridge & shoreline
         sctx.beginPath();
         sctx.moveTo(0, horizonY);
-        sctx.lineTo(0, horizonY - 22);
+        sctx.lineTo(0, horizonY - 14);
         sctx.bezierCurveTo(
           width * 0.16,
-          horizonY - 46,
+          horizonY - 32,
           width * 0.3,
-          horizonY - 18,
+          horizonY - 12,
           width * 0.48,
-          horizonY - 38,
+          horizonY - 26,
         );
         sctx.bezierCurveTo(
           width * 0.66,
-          horizonY - 52,
+          horizonY - 36,
           width * 0.84,
-          horizonY - 22,
+          horizonY - 15,
           width,
-          horizonY - 32,
+          horizonY - 22,
         );
         sctx.lineTo(width, horizonY);
         sctx.closePath();
@@ -548,7 +548,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
         sctx.fillRect(cx - 12, deckY + 26, 20, 12);
       } else {
         // Pre-render static night sky, moon, craters, sea gradient, moonlight wash & horizon line
-        const horizonY = height * 0.62;
+        const horizonY = height * 0.66;
         const moonX = width * 0.8;
         const moonR = Math.min(26, Math.max(18, width * 0.03));
         const moonY = horizonY - moonR * 2.1;
@@ -725,7 +725,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
       ctx.clearRect(0, 0, width, height);
 
       const t = time * 0.001;
-      const horizonY = height * 0.62;
+      const horizonY = height * 0.72;
 
       // 1. Blit pre-rendered starlit sky, road, bridge with couple, mandap & water
       if (staticBgCanvas) {
@@ -911,7 +911,7 @@ function ThemeCanvas({ theme }: { theme: WeddingTheme }) {
       ctx.clearRect(0, 0, width, height);
 
       const t = time * 0.001;
-      const horizonY = height * 0.62;
+      const horizonY = height * 0.66;
 
       // 1. Blit pre-rendered night sky, moon, sea gradient & horizon line
       if (staticBgCanvas) {
@@ -1417,17 +1417,15 @@ export function Backdrop({ theme }: BackdropProps) {
         style={{
           backgroundImage: [
             theme === "starlit"
-              ? "linear-gradient(180deg, transparent 0%, transparent 45%, rgba(28, 62, 120, 0.12) 100%)"
-              : "linear-gradient(180deg, transparent 0%, transparent 45%, rgba(110, 181, 214, 0.08) 100%)",
-            "radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--theme-surface) 75%, transparent) 0%, transparent 52%)",
-            "radial-gradient(circle at 84% 20%, color-mix(in srgb, var(--theme-secondary) 11%, transparent) 0%, transparent 48%)",
+              ? "linear-gradient(180deg, var(--theme-bg) 0%, transparent 18%, transparent 55%, rgba(28, 62, 120, 0.12) 100%)"
+              : "linear-gradient(180deg, var(--theme-bg) 0%, transparent 18%, transparent 55%, rgba(110, 181, 214, 0.08) 100%)",
             "radial-gradient(circle at 78% 84%, color-mix(in srgb, var(--theme-primary) 9%, transparent) 0%, transparent 52%)",
           ].join(", "),
         }}
       />
       <div className="absolute inset-0 overflow-hidden">
         <div
-          className="absolute -top-28 -right-20 h-[34rem] w-[34rem] rounded-full blur-3xl will-change-transform motion-safe:animate-[float-slow_10s_ease-in-out_infinite]"
+          className="absolute top-24 -right-20 h-[30rem] w-[30rem] rounded-full blur-3xl will-change-transform motion-safe:animate-[float-slow_10s_ease-in-out_infinite]"
           style={{
             background: `radial-gradient(circle, ${glows.topRight} 0%, transparent 68%)`,
           }}
@@ -1459,12 +1457,17 @@ export function Backdrop({ theme }: BackdropProps) {
           }}
         />
       </div>
-      {/* Subtle stationery paper grain overlay */}
+      {/* Subtle stationery paper grain overlay (faded at top edge to match theme-color bar) */}
       {GRAIN_PATTERN_URL && (
         <div
           aria-hidden="true"
           className="absolute inset-0 h-full w-full opacity-[0.35]"
-          style={{ backgroundImage: `url(${GRAIN_PATTERN_URL})`, backgroundRepeat: "repeat" }}
+          style={{
+            backgroundImage: `url(${GRAIN_PATTERN_URL})`,
+            backgroundRepeat: "repeat",
+            maskImage: "linear-gradient(180deg, transparent 0%, black 14%)",
+            WebkitMaskImage: "linear-gradient(180deg, transparent 0%, black 14%)",
+          }}
         />
       )}
     </div>
