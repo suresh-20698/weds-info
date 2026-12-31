@@ -240,7 +240,7 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
           >
             <RevealOnScroll
               ready={heroReady}
-              className="space-y-6 rounded-3xl border border-theme-secondary/25 bg-theme-surface/35 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[4px] sm:space-y-7 sm:p-7"
+              className="space-y-6 rounded-3xl border border-theme-secondary/22 bg-theme-surface/22 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-[2px] sm:space-y-7 sm:p-7"
             >
               {/* Ceremonies + Save the Date */}
               <div className="flex flex-col items-center gap-4">
@@ -248,7 +248,7 @@ export function WeddingPage({ wedding }: WeddingPageProps) {
                   {wedding.events.map((ceremony) => (
                     <div
                       key={ceremony.id}
-                      className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-theme-secondary/18 bg-theme-surface/25 px-4 py-3.5 text-center"
+                      className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-theme-secondary/18 bg-theme-surface/15 px-4 py-3.5 text-center"
                     >
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-theme-secondary uppercase">
                         <CalendarIcon className="h-3.5 w-3.5 shrink-0" />

@@ -28,7 +28,7 @@ export function Countdown({ event }: CountdownProps) {
 
   return (
     <div className="mx-auto w-full max-w-lg text-center">
-      <div className="grid grid-cols-4 divide-x divide-theme-primary/15 rounded-2xl border border-theme-secondary/20 bg-theme-surface/35 py-3 shadow-xs sm:py-3.5">
+      <div className="grid grid-cols-4 divide-x divide-theme-primary/15 rounded-2xl border border-theme-secondary/20 bg-theme-surface/20 py-3 shadow-xs sm:py-3.5">
         {units.map((item) => {
           const padded = String(item.value).padStart(2, "0");
           return (
